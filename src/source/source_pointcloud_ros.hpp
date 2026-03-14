@@ -187,13 +187,13 @@ sensor_msgs::Imu toRosMsg(const std::shared_ptr<ImuData>& data, const std::strin
   imu_msg.header.stamp = imu_msg.header.stamp.fromSec(data->timestamp);
   imu_msg.header.frame_id = frame_id;
   // Set IMU data
-  imu_msg.angular_velocity.x = data->angular_velocity_x;
-  imu_msg.angular_velocity.y = data->angular_velocity_y;
-  imu_msg.angular_velocity.z = data->angular_velocity_z;
+  imu_msg.angular_velocity.x = -1.0 * data->angular_velocity_y;
+  imu_msg.angular_velocity.y = -1.0 * data->angular_velocity_x;
+  imu_msg.angular_velocity.z = -1.0 * data->angular_velocity_z;
 
-  imu_msg.linear_acceleration.x = data->linear_acceleration_x;
-  imu_msg.linear_acceleration.y = data->linear_acceleration_y;
-  imu_msg.linear_acceleration.z = data->linear_acceleration_z;
+  imu_msg.linear_acceleration.x = -1.0 * data->linear_acceleration_y;
+  imu_msg.linear_acceleration.y = -1.0 * data->linear_acceleration_x;
+  imu_msg.linear_acceleration.z = -1.0 * data->linear_acceleration_z;
   return imu_msg;
 }
 #endif
