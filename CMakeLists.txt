@@ -5,9 +5,9 @@ project(rslidar_sdk)
 #=======================================
 # Custom Point Type (XYZI,XYZIRT, XYZIF, XYZIRTF)
 #=======================================
-set(POINT_TYPE XYZI)
+set(POINT_TYPE XYZIRT)
 
-option(ENABLE_TRANSFORM "Enable transform functions" OFF)
+option(ENABLE_TRANSFORM "Enable transform functions" ON)
 if(${ENABLE_TRANSFORM})
   add_definitions("-DENABLE_TRANSFORM")
   find_package(Eigen3 REQUIRED)
@@ -24,7 +24,7 @@ if(${ENABLE_MODIFY_RECVBUF})
   add_definitions("-DENABLE_MODIFY_RECVBUF")
 endif(${ENABLE_MODIFY_RECVBUF})
 
-option(ENABLE_WAIT_IF_QUEUE_EMPTY "Enable waiting for a while in handle thread if the queue is empty" OFF)
+option(ENABLE_WAIT_IF_QUEUE_EMPTY "Enable waiting for a while in handle thread if the queue is empty" ON)
 if(${ENABLE_WAIT_IF_QUEUE_EMPTY})
   add_definitions("-DENABLE_WAIT_IF_QUEUE_EMPTY")
 endif(${ENABLE_WAIT_IF_QUEUE_EMPTY})
@@ -34,7 +34,7 @@ if(${ENABLE_DIFOP_PARSE})
   add_definitions("-DENABLE_DIFOP_PARSE")
 endif(${ENABLE_DIFOP_PARSE})
 
-option(ENABLE_STAMP_WITH_LOCAL "Enable stamp point cloud with local time" OFF)
+option(ENABLE_STAMP_WITH_LOCAL "Enable stamp point cloud with local time" ON)
 if(${ENABLE_STAMP_WITH_LOCAL})
   add_definitions("-DENABLE_STAMP_WITH_LOCAL")
 endif(${ENABLE_STAMP_WITH_LOCAL})
@@ -45,7 +45,7 @@ if(${ENABLE_SOURCE_PACKET_LEGACY})
   add_definitions("-DENABLE_SOURCE_PACKET_LEGACY")
 endif(${ENABLE_SOURCE_PACKET_LEGACY})
 
-option(ENABLE_IMU_DATA_PARSE           "Enable imu data parse" OFF)
+option(ENABLE_IMU_DATA_PARSE           "Enable imu data parse" ON)
 if(${ENABLE_IMU_DATA_PARSE})
 
   message(=============================================================)
@@ -112,6 +112,8 @@ if(roscpp_FOUND)
   find_package(catkin REQUIRED COMPONENTS
     roscpp
     sensor_msgs
+    nodelet
+    pluginlib
     roslib)
 
   catkin_package(CATKIN_DEPENDS 
@@ -165,23 +167,43 @@ include_directories(${rs_driver_INCLUDE_DIRS})
 #========================
 
 add_executable(rslidar_sdk_node
-               node/rslidar_sdk_node.cpp
-               src/manager/node_manager.cpp)
+  node/rslidar_sdk_node.cpp
+  src/manager/node_manager.cpp
+)
 
 target_link_libraries(rslidar_sdk_node                   
-                      ${YAML_CPP_LIBRARIES}
-                      ${rs_driver_LIBRARIES})
+  ${YAML_CPP_LIBRARIES}
+  ${rs_driver_LIBRARIES}
+)
+
+add_library(rslidar_nodelet
+  node/rslidar_nodelet.cpp
+  src/manager/node_manager.cpp
+)
+
+target_link_libraries(rslidar_nodelet
+  ${YAML_CPP_LIBRARIES}
+  ${rs_driver_LIBRARIES}
+)
 
 #Ros#
 if(roscpp_FOUND)
 
   target_link_libraries(rslidar_sdk_node 
     ${ROS_LIBS})
+  
+  target_link_libraries(rslidar_nodelet
+    ${ROS_LIBS})
 
-  install(TARGETS rslidar_sdk_node
+  install(TARGETS rslidar_sdk_node rslidar_nodelet
           RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
           LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
           ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION})
+
+
+install(FILES nodelet_plugins.xml
+  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+)
 
 endif(roscpp_FOUND)
 

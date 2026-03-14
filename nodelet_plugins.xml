@@ -1,0 +1,5 @@
+<library path="librslidar_nodelet">
+  <class name="rslidar/RslidarNodelet" type="rslidar::RslidarNodelet" base_class_type="nodelet::Nodelet">
+    <description>RoboSense LiDAR SDK nodelet</description>
+  </class>
+</library>
